@@ -1,0 +1,22 @@
+[package]
+name = "ytdown-app"
+version = "1.0.0"
+description = "Cross-platform YouTube downloader app (Linux AppImage, Android, Windows, macOS)"
+edition = "2021"
+
+[lib]
+name = "ytdown_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "sync", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+dirs = "5"

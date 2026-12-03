@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ytDown</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --card: #151923;
+      --surface: #0f121a;
+      --border: #262c3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+    .app {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-top: 8px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 1.45rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.02em;
+    }
+    h1 .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .ghost-btn:hover:not(:disabled) {
+      border-color: #3f4863;
+      color: var(--text);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="url"] {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: var(--accent); }
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #23293a;
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #2d354a; }
+    .banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      display: none;
+      word-break: break-word;
+    }
+    .banner.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .banner.info {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+    .preview {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: none;
+    }
+    .thumb-wrap {
+      position: relative;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--surface);
+      aspect-ratio: 16 / 9;
+      margin-bottom: 12px;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .duration-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .video-title {
+      font-size: 1.04rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+    .video-channel {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      flex: 1;
+      min-width: 140px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .ext-select {
+      flex: 0 0 96px;
+      min-width: 90px;
+    }
+    .progress-box {
+      margin-top: 14px;
+      display: none;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.2s ease;
+    }
+    .progress-row {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .footer-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .saved-path {
+      font-size: 0.8rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    @media (max-width: 480px) {
+      .app { padding: 16px; }
+      .input-row { flex-wrap: wrap; }
+      #pasteBtn, #fetchBtn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="header">
+      <h1><span class="logo">▶</span> ytDown</h1>
+      <button id="updateBtn" class="ghost-btn" type="button" title="Update yt-dlp engine">Update Engine</button>
+    </div>
+    <p class="subtitle">Fast local YouTube downloader — saves directly to your Downloads folder.</p>
+
+    <form id="fetchForm" class="input-row">
+      <input
+        id="urlInput"
+        type="url"
+        placeholder="https://www.youtube.com/watch?v=..."
+        autocomplete="off"
+        required
+      />
+      <button id="pasteBtn" class="btn btn-secondary" type="button">Paste</button>
+      <button id="fetchBtn" class="btn" type="submit">Get Video</button>
+    </form>
+
+    <div id="statusBanner" class="banner"></div>
+
+    <section id="preview" class="preview">
+      <div class="thumb-wrap">
+        <img id="thumbImg" alt="Video thumbnail" />
+        <span id="durationBadge" class="duration-badge"></span>
+      </div>
+      <div id="videoTitle" class="video-title"></div>
+      <div id="videoChannel" class="video-channel"></div>
+
+      <div class="controls">
+        <select id="qualitySelect" aria-label="Video quality"></select>
+        <select id="extSelect" class="ext-select" aria-label="Container format">
+          <option value="mp4">MP4</option>
+          <option value="mkv">MKV</option>
+          <option value="webm">WebM</option>
+        </select>
+        <button id="downloadBtn" class="btn" type="button">Download</button>
+        <button id="cancelBtn" class="btn btn-secondary" type="button" style="display:none;">Cancel</button>
+      </div>
+
+      <div id="progressBox" class="progress-box">
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-row">
+          <span id="progressText">Preparing...</span>
+          <span id="progressPct">0%</span>
+        </div>
+      </div>
+
+      <div id="footerActions" class="footer-actions" style="display:none;">
+        <span id="savedPath" class="saved-path"></span>
+        <button id="openFolderBtn" class="ghost-btn" type="button">Open Downloads</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const { listen } = window.__TAURI__.event;
+
+    const fetchForm = document.getElementById("fetchForm");
+    const urlInput = document.getElementById("urlInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const updateBtn = document.getElementById("updateBtn");
+    const statusBanner = document.getElementById("statusBanner");
+    const preview = document.getElementById("preview");
+    const thumbImg = document.getElementById("thumbImg");
+    const durationBadge = document.getElementById("durationBadge");
+    const videoTitle = document.getElementById("videoTitle");
+    const videoChannel = document.getElementById("videoChannel");
+    const qualitySelect = document.getElementById("qualitySelect");
+    const extSelect = document.getElementById("extSelect");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const progressBox = document.getElementById("progressBox");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const progressPct = document.getElementById("progressPct");
+    const footerActions = document.getElementById("footerActions");
+    const savedPath = document.getElementById("savedPath");
+    const openFolderBtn = document.getElementById("openFolderBtn");
+
+    let activeUrl = "";
+    let isAndroid = false;
+
+    function showBanner(msg, kind = "error") {
+      statusBanner.textContent = msg;
+      statusBanner.className = `banner ${kind}`;
+      statusBanner.style.display = "block";
+    }
+
+    function clearBanner() {
+      statusBanner.style.display = "none";
+      statusBanner.textContent = "";
+    }
+
+    function setDownloading(active) {
+      fetchBtn.disabled = active;
+      downloadBtn.disabled = active;
+      qualitySelect.disabled = active;
+      extSelect.disabled = active || qualitySelect.value === "audio";
+      cancelBtn.style.display = active ? "inline-block" : "none";
+    }
+
+    async function initPlatform() {
+      try {
+        const info = await invoke("get_platform_info");
+        isAndroid = info.os === "android";
+        if (isAndroid) {
+          openFolderBtn.style.display = "none";
+        }
+      } catch (_) {}
+    }
+
+    function handleProgress(payload) {
+      const data = payload || {};
+      const pct = Math.max(0, Math.min(100, Number(data.progress || 0)));
+      progressBox.style.display = "block";
+      progressFill.style.width = `${pct}%`;
+      progressPct.textContent = `${pct.toFixed(0)}%`;
+      progressText.textContent = data.message || "Working...";
+    }
+
+    listen("download-progress", (event) => handleProgress(event.payload));
+    if (window.__TAURI__.core && typeof window.__TAURI__.core.addPluginListener === "function") {
+      window.__TAURI__.core.addPluginListener("ytdown", "download-progress", handleProgress).catch(() => {});
+    }
+
+    qualitySelect.addEventListener("change", () => {
+      extSelect.disabled = qualitySelect.value === "audio";
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) urlInput.value = clip.trim();
+      } catch {
+        urlInput.focus();
+      }
+    });
+
+    updateBtn.addEventListener("click", async () => {
+      clearBanner();
+      updateBtn.disabled = true;
+      updateBtn.textContent = "Updating...";
+      try {
+        const msg = await invoke("update_engine");
+        showBanner(msg || "Engine updated!", "info");
+      } catch (err) {
+        showBanner(String(err), "error");
+      } finally {
+        updateBtn.disabled = false;
+        updateBtn.textContent = "Update Engine";
+      }
+    });
+
+    fetchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearBanner();
+      footerActions.style.display = "none";
+      progressBox.style.display = "none";
+
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = "Loading...";
+      preview.style.display = "none";
+
+      try {
+        const data = await invoke("fetch_info", { url });
+        activeUrl = url;
+        thumbImg.src = data.thumbnail || "";
+        thumbImg.style.display = data.thumbnail ? "block" : "none";
+        durationBadge.textContent = data.duration || "";
+        durationBadge.style.display = data.duration ? "block" : "none";
+        videoTitle.textContent = data.title || "Untitled Video";
+        videoChannel.textContent = data.channel || "";
+
+        qualitySelect.innerHTML = "";
+        for (const q of data.qualities || []) {
+          const opt = document.createElement("option");
+          opt.value = q.value;
+          opt.textContent = q.label;
+          qualitySelect.appendChild(opt);
+        }
+        extSelect.disabled = qualitySelect.value === "audio";
+        preview.style.display = "block";
+      } catch (err) {
+        showBanner(String(err), "error");
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = "Get Video";
+      }
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      if (!activeUrl) return;
+      clearBanner();
+      footerActions.style.display = "none";
+      progressBox.style.display = "block";
+      progressFill.style.width = "0%";
+      progressPct.textContent = "0%";
+      progressText.textContent = "Preparing tools...";
+      setDownloading(true);
+
+      try {
+        const resultPath = await invoke("start_download", {
+          url: activeUrl,
+          quality: qualitySelect.value,
+          ext: extSelect.value,
+        });
+        progressFill.style.width = "100%";
+        progressPct.textContent = "100%";
+        progressText.textContent = "Completed!";
+        savedPath.textContent = resultPath ? `Saved to: ${resultPath}` : "Saved to Downloads";
+        footerActions.style.display = "flex";
+        showBanner("Download finished!", "info");
+      } catch (err) {
+        showBanner(String(err), "error");
+        progressBox.style.display = "none";
+      } finally {
+        setDownloading(false);
+      }
+    });
+
+    cancelBtn.addEventListener("click", async () => {
+      try {
+        await invoke("cancel_download");
+        progressText.textContent = "Cancelling...";
+      } catch (_) {}
+    });
+
+    openFolderBtn.addEventListener("click", async () => {
+      try {
+        await invoke("open_downloads_folder");
+      } catch (err) {
+        showBanner(String(err), "error");
+      }
+    });
+
+    initPlatform();
+  </script>
+</body>
+</html>

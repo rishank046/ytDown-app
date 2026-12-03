@@ -1,0 +1,18 @@
+{
+  "name": "ytdown-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cross-platform YouTube downloader (Linux AppImage, Android APK, Windows, macOS)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build:linux": "tauri build --bundles appimage",
+    "build:windows": "tauri build --bundles nsis",
+    "build:macos": "tauri build --bundles dmg",
+    "android:init": "tauri android init && node scripts/setup-android.mjs",
+    "android:build": "tauri android build --apk"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}
