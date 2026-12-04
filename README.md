@@ -1,21 +1,39 @@
-# ytDown App (Tauri v2)
+<div align="center">
 
-Single-project desktop & mobile YouTube downloader with thumbnail preview, per-video quality picker, live progress, and automatic local engine setup.
+# 🎬 ytDown
 
-- **Linux:** AppImage (`npm run build:linux`)
-- **Windows:** NSIS `.exe` (`npm run build:windows`)
-- **macOS:** `.dmg` (`npm run build:macos`)
-- **Android:** `.apk` via Kotlin `YtDownPlugin` + `youtubedl-android` (`npm run android:init && npm run android:build`)
+**One codebase. Four platforms. Zero bloated web wrappers.**
 
-## Build Linux AppImage Locally
+[![Build All Platforms](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/build.yml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/build.yml)
+![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8D8?logo=tauri&logoColor=white)
+![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Android-blueviolet)
 
-```bash
-npm install
-npm run build:linux
-```
+A fast, lightweight desktop & mobile YouTube downloader built with **Tauri v2**. Paste a link, preview the thumbnail, pick your exact quality, and watch it download with live progress—powered by an automatic local engine setup.
 
-The AppImage will be generated in `src-tauri/target/release/bundle/appimage/`.
+[⬇️ Download Latest Release](https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest) • [🚀 Trigger a Build](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/build.yml) • [🐛 Report an Issue](https://github.com/YOUR_USERNAME/YOUR_REPO/issues)
 
-## Build All 4 Platforms Automatically
+</div>
 
-Push to GitHub with a tag like `v1.0.0` (or trigger **Build All Platforms** manually in Actions) to build Linux AppImage, Windows `.exe`, macOS `.dmg`, and Android `.apk` via `.github/workflows/build.yml`.
+---
+
+### ✨ Core Features
+
+* 🖼️ **Instant Preview:** Fetches video thumbnails and metadata before you commit to a download.
+* 🎚️ **Per-Video Quality Picker:** Grab crisp 4K video, lightweight 720p, or audio-only streams per link.
+* ⚡ **Live Progress Tracking:** Real-time download speeds, ETA, and progress feedback.
+* ⚙️ **Zero-Config Engine:** Automatically configures the local extraction engine on first launch.
+
+---
+
+### 🧠 How It Works (Interactive Diagram)
+
+> *Tip: Use the controls in the top-right corner of the diagram to zoom and pan.*
+
+```mermaid
+flowchart LR
+    UI["🖥️ Tauri v2 UI<br/>(Thumbnail & Quality Picker)"] --> Bridge{Platform Router}
+    Bridge -->|Linux / Windows / macOS| Desktop["⚙️ Local Engine<br/>(Auto-configured yt-dlp)"]
+    Bridge -->|Android| Mobile["📱 Kotlin YtDownPlugin<br/>(youtubedl-android)"]
+    Desktop --> Progress["📊 Live Progress Stream"]
+    Mobile --> Progress
+    Progress --> File["💾 Local Media File"]
